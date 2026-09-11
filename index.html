@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ybyrá - Cosmética Natural e Sabedoria Ancestral</title>
+    <style>
+        /* --- CONFIGURAÇÕES GERAIS & VARIÁVEIS --- */
+        :root {
+            --primary: #2C4A3E;       /* Verde floresta fechada */
+            --secondary: #D4A373;     /* Tom de terra/urucum suave */
+            --accent: #A63A2B;        /* Vermelho urucum vibrante */
+            --background: #FAEDCD;    /* Palha/Areia claro */
+            --text: #1F2421;          /* Grafite escuro */
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* --- HEADER & NAVEGAÇÃO --- */
+        header {
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            color: var(--secondary);
+        }
+
+        .cart-btn {
+            background: none;
+            border: 2px solid var(--secondary);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            border-radius: 20px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .cart-btn:hover {
+            background-color: var(--secondary);
+            color: var(--primary);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            background: linear-gradient(rgba(44, 74, 62, 0.7), rgba(44, 74, 62, 0.9)), 
+                        url('https://unsplash.com') no-repeat center center/cover;
+            height: 60vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--white);
+            padding: 0 1rem;
+        }
+
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* --- VITRINE DE PRODUTOS --- */
+        .products-section {
+            max-width: 1200px;
+            margin: 4rem auto;
+            padding: 0 1rem;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2rem;
+            color: var(--primary);
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 3px;
+            background-color: var(--accent);
+            margin: 0.5rem auto 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .card {
+            background-color: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-img {
+            height: 250px;
+            background-color: #ddd;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-name {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .product-desc {
+            font-size: 0.95rem;
+            color: #555;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .product-price {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .add-to-cart {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .add-to-cart:hover {
+            background-color: #1e332b;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background-color: var(--primary);
+            color: var(--white);
+            text-align: center;
+            padding: 2rem;
+            margin-top: 4rem;
+            font-size: 0.9rem;
+        }
+
+        footer p span {
+            color: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAV BAR -->
+    <header>
+        <div class="nav-container">
+            <div class="logo">YBYRÁ</div>
+            <button class="cart-btn" id="cartBtn">🛒 Carrinho (0)</button>
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Sabedoria da Floresta</h1>
+            <p>Cosméticos e óleos puros produzidos com bioativos da Amazônia, respeitando o ciclo da terra e apoiando comunidades indígenas locais.</p>
+        </div>
+    </section>
+
+    <!-- PRODUTOS -->
+    <main class="products-section">
+        <h2 class="section-title">Nossa Colheita</h2>
+        <div class="grid">
+            
+            <!-- Produto 1 -->
+            <div class="card">
+                <div class="card-img" style="background-image: url('https://unsplash.com')"></div>
+                <div class="card-body">
+                    <h3 class="product-name">Óleo Puro de Copaíba</h3>
+                    <p class="product-desc">Conhecido como o "bálsamo da Amazônia". Poderoso cicatrizante, anti-inflamatório e regenerador cutâneo extraído de forma sustentável.</p>
+                    <div class="product-price">R$ 68,00</div>
+                    <button class="add-to-cart" onclick="addToCart('Óleo de Copaíba')">Adicionar ao Carrinho</button>
+                </div>
+            </div>
+
+            <!-- Produto 2 -->
+            <div class="card">
+                <div class="card-img" style="background-image: url('https://unsplash.com')"></div>
+                <div class="card-body">
+                    <h3 class="product-name">Sérum Facial de Urucum</h3>
+                    <p class="product-desc">Rico em carotenoides e antioxidantes. Protege a pele contra o envelhecimento precoce e traz a luminosidade do sol.</p>
+                    <div class="product-price">R$ 84,00</div>
+                    <button class="add-to-cart" onclick="addToCart('Sérum de Urucum')">Adicionar ao Carrinho</button>
+                </div>
+            </div>
+
+            <!-- Produto 3 -->
+            <div class="card">
+                <div class="card-img" style="background-image: url('https://unsplash.com')"></div>
+                <div class="card-body">
+                    <h3 class="product-name">Máscara de Argila e Breu Branco</h3>
+                    <p class="product-desc">Argila medicinal combinada com a resina sagrada do Breu Branco. Purificação profunda da pele com aroma terapêutico defumado.</p>
+                    <div class="product-price">R$ 52,00</div>
+                    <button class="add-to-cart" onclick="addToCart('Máscara de Breu Branco')">Adicionar ao Carrinho</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>&copy; 2026 <span>Ybyrá Botânica Ancestral</span>. 100% Vegano. Apoio às comunidades originais.</p>
+    </footer>
+
+    <!-- INTERATIVIDADE (JAVASCRIPT) -->
+    <script>
+        let cartCount = 0;
+
+        function addToCart(productName) {
+            cartCount++;
+            document.getElementById('cartBtn').innerText = `🛒 Carrinho (${cartCount})`;
+            alert(`"${productName}" foi adicionado com sucesso!`);
+        }
+    </script>
+</body>
+</html>
