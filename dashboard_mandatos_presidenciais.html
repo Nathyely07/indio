@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Econômico e Social — Mandatos Presidenciais (Brasil)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-body: #f4f6f9;
+            --bg-card: #ffffff;
+            --primary: #1b365d;
+            --secondary: #0077b6;
+            --accent: #e63946;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --lula12: #0077b6;
+            --dilma: #00b4d8;
+            --temer: #90e0ef;
+            --bolsonaro: #1d3557;
+            --lula3: #e63946;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #0f2342 100%);
+            color: #ffffff;
+            padding: 1.75rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-container {
+            max-width: 1360px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            margin-top: 0.25rem;
+        }
+
+        .badge-source {
+            background: rgba(255,255,255,0.12);
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: #f8fafc;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .container {
+            max-width: 1360px;
+            margin: 1.5rem auto;
+            padding: 0 1.5rem 3rem;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--secondary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--bg-card);
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .filter-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .pill-btn {
+            padding: 0.4rem 0.85rem;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: var(--text-main);
+        }
+
+        .pill-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-card);
+            padding: 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+
+        .kpi-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .kpi-compare {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-top: 0.65rem;
+            gap: 0.5rem;
+        }
+
+        .kpi-val-box {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .kpi-val {
+            font-size: 1.35rem;
+            font-weight: 700;
+        }
+
+        .kpi-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .kpi-note {
+            margin-top: 0.6rem;
+            padding-top: 0.5rem;
+            border-top: 1px dashed var(--border);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            padding: 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .chart-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .chart-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 270px;
+            width: 100%;
+        }
+
+        /* Table Section */
+        .table-card {
+            background: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .table-controls {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .search-input, .select-input {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.88rem;
+            color: var(--text-main);
+            background: #fff;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .tag-lula3 { background: #fee2e2; color: #b91c1c; }
+        .tag-bolsonaro { background: #dbeafe; color: #1e40af; }
+        .tag-temer { background: #e0f2fe; color: #0369a1; }
+        .tag-dilma { background: #cffafe; color: #0e7490; }
+        .tag-lula12 { background: #e0e7ff; color: #3730a3; }
+
+        /* Cards for Theses, Reports, Sources */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .info-card {
+            background: var(--bg-card);
+            padding: 1.35rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .info-card h3 {
+            font-size: 1.05rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card p {
+            font-size: 0.88rem;
+            color: var(--text-main);
+            margin-bottom: 0.75rem;
+        }
+
+        .info-meta {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding-top: 0.65rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .link-btn {
+            color: var(--secondary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .link-btn:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-container">
+        <div>
+            <h1>Painel Analítico: Indicadores por Mandato Presidencial (Brasil)</h1>
+            <p>Visualização interativa baseada nos dados normalizados (IBGE, Banco Central, FAO/ONU e Unicamp)</p>
+        </div>
+        <div class="badge-source">Base: analise_mandatos_presidenciais_brasil.xlsx</div>
+    </div>
+</header>
+
+<div class="container">
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('visao-geral', this)">Visão Geral e Gráficos</button>
+        <button class="tab-btn" onclick="switchTab('tabela-dados', this)">Base Normalizada (Tabela)</button>
+        <button class="tab-btn" onclick="switchTab('teses', this)">Teses e Teorias Econômicas</button>
+        <button class="tab-btn" onclick="switchTab('reportagens-fontes', this)">Reportagens e Fontes Oficiais</button>
+    </div>
+
+    <!-- TAB 1: VISAO GERAL -->
+    <div id="visao-geral" class="tab-content active">
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="filter-group">
+                <span class="filter-label">Filtrar Mandatos nos Gráficos:</span>
+                <button class="pill-btn active" data-mandato="ALL" onclick="toggleMandatoFilter('ALL', this)">Todos os Períodos</button>
+                <button class="pill-btn" data-mandato="Bolsonaro vs Lula III" onclick="toggleMandatoFilter('RECENTE', this)">Comparativo Recente (2019–2026)</button>
+                <button class="pill-btn" data-mandato="Histórico" onclick="toggleMandatoFilter('HISTORICO', this)">Série Histórica (2003–2018)</button>
+            </div>
+        </div>
+
+        <!-- KPI Highlights (Bolsonaro vs Lula III) -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-title">Crescimento Médio do PIB</div>
+                <div class="kpi-compare">
+                    <div class="kpi-val-box">
+                        <span class="kpi-val" style="color: var(--bolsonaro);">1,43%</span>
+                        <span class="kpi-sub">Bolsonaro (19–22)</span>
+                    </div>
+                    <div class="kpi-val-box" style="text-align: right;">
+                        <span class="kpi-val" style="color: var(--lula3);">2,69%</span>
+                        <span class="kpi-sub">Lula III (23–26*)</span>
+                    </div>
+                </div>
+                <div class="kpi-note">Fonte: Contas Nacionais / IBGE</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-title">Taxa de Desemprego (Final)</div>
+                <div class="kpi-compare">
+                    <div class="kpi-val-box">
+                        <span class="kpi-val" style="color: var(--bolsonaro);">8,4%</span>
+                        <span class="kpi-sub">Fim 2022 (Pico 14,9%)</span>
+                    </div>
+                    <div class="kpi-val-box" style="text-align: right;">
+                        <span class="kpi-val" style="color: var(--lula3);">5,1%</span>
+                        <span class="kpi-sub">Out/2026 (Mín. hist.)</span>
+                    </div>
+                </div>
+                <div class="kpi-note">Fonte: PNAD Contínua / IBGE</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-title">Rendimento Médio Real</div>
+                <div class="kpi-compare">
+                    <div class="kpi-val-box">
+                        <span class="kpi-val" style="color: var(--bolsonaro);">R$ 2.265</span>
+                        <span class="kpi-sub">Vale Pandemia (2021)</span>
+                    </div>
+                    <div class="kpi-val-box" style="text-align: right;">
+                        <span class="kpi-val" style="color: var(--lula3);">R$ 3.812</span>
+                        <span class="kpi-sub">Out/2026 (Recorde)</span>
+                    </div>
+                </div>
+                <div class="kpi-note">Fonte: PNAD Contínua / IBGE</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-title">Dívida Bruta (DBGG / PIB)</div>
+                <div class="kpi-compare">
+                    <div class="kpi-val-box">
+                        <span class="kpi-val" style="color: var(--bolsonaro);">71,7%</span>
+                        <span class="kpi-sub">Encerramento 2022</span>
+                    </div>
+                    <div class="kpi-val-box" style="text-align: right;">
+                        <span class="kpi-val" style="color: var(--lula3);">82,85%</span>
+                        <span class="kpi-sub">Posição 2026</span>
+                    </div>
+                </div>
+                <div class="kpi-note">Fonte: Estatísticas Fiscais / BCB</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-title">População na Pobreza</div>
+                <div class="kpi-compare">
+                    <div class="kpi-val-box">
+                        <span class="kpi-val" style="color: var(--bolsonaro);">31,6%</span>
+                        <span class="kpi-sub">Ano 2022 (SIS/IBGE)</span>
+                    </div>
+                    <div class="kpi-val-box" style="text-align: right;">
+                        <span class="kpi-val" style="color: var(--lula3);">23,1%</span>
+                        <span class="kpi-sub">Ano 2024 (SIS/IBGE)</span>
+                    </div>
+                </div>
+                <div class="kpi-note">Saída do Mapa da Fome (FAO 2026)</div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">Crescimento Médio Anual do PIB (%)</div>
+                        <div class="chart-subtitle">Comparativo por mandato presidencial (IBGE)</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartPib"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">Taxa de Desocupação (%)</div>
+                        <div class="chart-subtitle">Marcos de início, pico e encerramento de período (PNAD/IBGE)</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartDesemprego"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">Inflação Acumulada e Anual — IPCA (%)</div>
+                        <div class="chart-subtitle">Acumulado no quadriênio vs. anos específicos (IBGE)</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartIpca"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">Dívida Bruta (DBGG/PIB) e Taxa de Pobreza (%)</div>
+                        <div class="chart-subtitle">Trade-off fiscal vs. indicadores sociais (2022 vs. 2024–2026)</div>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="chartFiscalSocial"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: BASE NORMALIZADA -->
+    <div id="tabela-dados" class="tab-content">
+        <div class="table-card">
+            <div class="table-controls">
+                <div class="filter-group">
+                    <select id="filterPresidente" class="select-input" onchange="renderTable()">
+                        <option value="">Todos os Presidentes</option>
+                        <option value="Luiz Inácio Lula da Silva">Lula (Todos)</option>
+                        <option value="Jair Bolsonaro">Jair Bolsonaro</option>
+                        <option value="Dilma Rousseff">Dilma Rousseff</option>
+                        <option value="Michel Temer">Michel Temer</option>
+                    </select>
+                    <select id="filterIndicador" class="select-input" onchange="renderTable()">
+                        <option value="">Todos os Indicadores</option>
+                        <option value="PIB">PIB</option>
+                        <option value="Desemprego">Desemprego</option>
+                        <option value="Rendimento">Rendimento Real / Salário</option>
+                        <option value="IPCA">Inflação (IPCA)</option>
+                        <option value="Dívida">Dívida Bruta (DBGG)</option>
+                        <option value="Pobreza">Pobreza / Insegurança Alimentar</option>
+                    </select>
+                </div>
+                <input type="text" id="searchInput" class="search-input" placeholder="Buscar por ano, observação ou fonte..." onkeyup="renderTable()">
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Presidente</th>
+                            <th>Mandato</th>
+                            <th>Indicador</th>
+                            <th>Recorte</th>
+                            <th>Valor</th>
+                            <th>Unidade</th>
+                            <th>Fonte</th>
+                            <th>Contexto / Observação</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: TESES E TEORIAS -->
+    <div id="teses" class="tab-content">
+        <div class="cards-grid" id="tesesContainer"></div>
+    </div>
+
+    <!-- TAB 4: REPORTAGENS E FONTES -->
+    <div id="reportagens-fontes" class="tab-content">
+        <h2 style="font-size: 1.15rem; color: var(--primary); margin-bottom: 1rem;">Reportagens e Estudos Analíticos</h2>
+        <div class="cards-grid" id="reportagensContainer" style="margin-bottom: 2rem;"></div>
+
+        <h2 style="font-size: 1.15rem; color: var(--primary); margin-bottom: 1rem;">Bases de Dados Oficiais e Institucionais</h2>
+        <div class="cards-grid" id="fontesContainer"></div>
+    </div>
+</div>
+
+<script>
+    // Dados estruturados idênticos ao Excel gerado
+    const estatisticas = [
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula I e II (2003-2010)", grupo: "HISTORICO", tagClass: "tag-lula12", indicador: "Crescimento médio anual do PIB", recorte: "Média 2003-2010", valor: 4.05, unidade: "% ao ano", fonte: "IBGE / Unicamp", obs: "Expansão impulsionada pelo boom das commodities e mercado interno" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula I e II (2003-2010)", grupo: "HISTORICO", tagClass: "tag-lula12", indicador: "Valorização real do salário mínimo", recorte: "Acumulado 2003-2010", valor: 57.0, unidade: "%", fonte: "Unicamp", obs: "Ganho real acumulado no período" },
+        { presidente: "Dilma Rousseff", mandato: "Dilma II (2015-2016)", grupo: "HISTORICO", tagClass: "tag-dilma", indicador: "Crescimento anual do PIB", recorte: "Ano 2015", valor: -3.5, unidade: "%", fonte: "IBGE", obs: "Forte recessão econômica e crise fiscal/política" },
+        { presidente: "Dilma Rousseff", mandato: "Dilma II (2015-2016)", grupo: "HISTORICO", tagClass: "tag-dilma", indicador: "Crescimento anual do PIB", recorte: "Ano 2016", valor: -3.3, unidade: "%", fonte: "IBGE", obs: "Segundo ano consecutivo de retração do PIB" },
+        { presidente: "Michel Temer", mandato: "Temer (2017-2018)", grupo: "HISTORICO", tagClass: "tag-temer", indicador: "Crescimento médio anual do PIB", recorte: "Média 2017-2018", valor: 1.5, unidade: "% ao ano", fonte: "IBGE", obs: "Recuperação gradual pós-recessão" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "Crescimento médio anual do PIB", recorte: "Média 2019-2022", valor: 1.43, unidade: "% ao ano", fonte: "IBGE", obs: "Inclui retração de -3,3% em 2020 devido à pandemia de Covid-19" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "Crescimento anual do PIB", recorte: "Ano 2020 (Pandemia)", valor: -3.3, unidade: "%", fonte: "IBGE", obs: "Impacto agudo da crise sanitária global" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "Taxa de desemprego", recorte: "Início 2019", valor: 12.0, unidade: "%", fonte: "IBGE (PNAD Contínua)", obs: "Patamar inicial do mandato" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "Taxa de desemprego", recorte: "Pico 2021", valor: 14.9, unidade: "%", fonte: "IBGE (PNAD Contínua)", obs: "Maior nível registrado durante a crise sanitária" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "Taxa de desemprego", recorte: "Final 2022", valor: 8.4, unidade: "%", fonte: "IBGE (PNAD Contínua)", obs: "Recuperação do mercado de trabalho no pós-pandemia" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "Rendimento médio real", recorte: "Ano 2019", valor: 2471, unidade: "R$", fonte: "IBGE (PNAD Contínua)", obs: "Rendimento médio habitual antes da pandemia" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "Rendimento médio real", recorte: "Vale 2021", valor: 2265, unidade: "R$", fonte: "IBGE (PNAD Contínua)", obs: "Queda real pressionada pela inflação e informalidade" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "Inflação (IPCA)", recorte: "Acumulado 2019-2022", valor: 27.0, unidade: "%", fonte: "IBGE", obs: "Pressionada por choques de oferta globais e guerra na Ucrânia" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "Inflação (IPCA)", recorte: "Ano 2021", valor: 10.06, unidade: "%", fonte: "IBGE", obs: "Pico inflacionário do quadriênio" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "Inflação (IPCA)", recorte: "Ano 2022", valor: 5.79, unidade: "%", fonte: "IBGE", obs: "Desaceleração no último ano com desonerações tributárias" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "Dívida Bruta (DBGG/PIB)", recorte: "Final 2022", valor: 71.7, unidade: "% do PIB", fonte: "Banco Central", obs: "Menor relação dívida/PIB na entrega do mandato frente a 2026" },
+        { presidente: "Jair Bolsonaro", mandato: "Bolsonaro (2019-2022)", grupo: "RECENTE", tagClass: "tag-bolsonaro", indicador: "População abaixo da linha da pobreza", recorte: "Ano 2022", valor: 31.6, unidade: "%", fonte: "IBGE (SIS)", obs: "Retorno do Brasil ao Mapa da Fome da ONU no período" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "Crescimento médio anual do PIB", recorte: "Média 2023-2026*", valor: 2.69, unidade: "% ao ano", fonte: "IBGE", obs: "Dados consolidados até meados de 2026" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "Crescimento anual do PIB", recorte: "Ano 2023", valor: 3.2, unidade: "%", fonte: "IBGE", obs: "Impulsionado pelo agronegócio e estímulos fiscais" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "Crescimento anual do PIB", recorte: "Ano 2024", valor: 3.4, unidade: "%", fonte: "IBGE", obs: "Crescimento puxado pelo consumo das famílias e investimentos" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "Crescimento anual do PIB", recorte: "Ano 2025", valor: 2.3, unidade: "%", fonte: "IBGE", obs: "Desaceleração gradual diante de juros básicos elevados" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "Taxa de desemprego", recorte: "Média/Final 2025", valor: 5.6, unidade: "%", fonte: "IBGE (PNAD Contínua)", obs: "Aquecimento contínuo do emprego formal" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "Taxa de desemprego", recorte: "Trimestre Out/2026", valor: 5.1, unidade: "%", fonte: "IBGE (PNAD Contínua)", obs: "Mínima histórica da série iniciada em 2012" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "Rendimento médio real", recorte: "Trimestre Out/2026", valor: 3812, unidade: "R$", fonte: "IBGE (PNAD Contínua)", obs: "Recorde da série histórica com ganho real nos salários" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "Inflação (IPCA)", recorte: "Acumulado até Ago/2026", valor: 18.2, unidade: "%", fonte: "IBGE", obs: "Trajetória inferior ao quadriênio anterior" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "Inflação (IPCA)", recorte: "Ano 2025", valor: 4.26, unidade: "%", fonte: "IBGE", obs: "Dentro do intervalo de tolerância da meta" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "Dívida Bruta (DBGG/PIB)", recorte: "Posição 2026", valor: 82.85, unidade: "% do PIB", fonte: "Banco Central", obs: "Alta pressionada por juros elevados (Selic) e expansão de gastos" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "População abaixo da linha da pobreza", recorte: "Ano 2024", valor: 23.1, unidade: "%", fonte: "IBGE (SIS)", obs: "Recuo de 8,5 pontos percentuais frente a 2022" },
+        { presidente: "Luiz Inácio Lula da Silva", mandato: "Lula III (2023-2026)", grupo: "RECENTE", tagClass: "tag-lula3", indicador: "Insegurança alimentar severa", recorte: "Triênio 2023-2025", valor: 0.6, unidade: "%", fonte: "FAO / ONU", obs: "Confirmação da saída do Brasil do Mapa da Fome (Relatório SOFI 2026)" }
+    ];
+
+    const teses = [
+        {
+            titulo: "Tese 1: Trade-off entre Impulso Social e Equilíbrio Fiscal",
+            enfoque: "Economia Política / Finanças Públicas",
+            descricao: "Aponta que a expansão de transferências de renda e gastos públicos após 2023 acelerou o crescimento, reduziu a pobreza e levou o desemprego à mínima histórica, mas teve como contrapartida a deterioração fiscal e a elevação da Dívida Bruta para acima de 82% do PIB.",
+            autores: "Analistas de mercado e UOL Economia"
+        },
+        {
+            titulo: "Tese 2: Determinismo de Choques Exógenos (Ciclos Globais)",
+            enfoque: "Macroeconomia Aberta",
+            descricao: "Sustenta que o desempenho econômico de cada presidente é fortemente condicionado pelo cenário internacional: o boom das commodities favoreceu Lula I/II (2003–2010), enquanto a pandemia de Covid-19 e a guerra na Ucrânia penalizaram Bolsonaro (2020–2022).",
+            autores: "Deutsche Welle (DW) e Contexto Brasil"
+        },
+        {
+            titulo: "Tese 3: Crescimento Liderado pelo Consumo e Renda (Wage-Led Growth)",
+            enfoque: "Economia Desenvolvimentista",
+            descricao: "Defende que a valorização real do salário mínimo, a formalização do trabalho e programas sociais aumentam a massa salarial e o consumo das famílias, retroalimentando o crescimento do PIB e retirando o país da insegurança alimentar.",
+            autores: "Instituto de Economia da Unicamp e MDS"
+        },
+        {
+            titulo: "Tese 4: Viés de Recorte Temporal e Metodológico",
+            enfoque: "Metodologia Estatística",
+            descricao: "Argumenta que a conclusão sobre 'melhora ou piora' depende diretamente da janela escolhida (ex.: incluir ou isolar o ano atípico de 2020) e da ponderação dada a indicadores de curto prazo versus sustentabilidade de longo prazo.",
+            autores: "IBGE / Ipeadata"
+        }
+    ];
+
+    const reportagens = [
+        {
+            veiculo: "UOL Economia (04/10/2026)",
+            titulo: "Lula 3 x Bolsonaro: comparativo de indicadores econômicos",
+            sintese: "Cruza dados de PIB, emprego, inflação e dívida pública entre os mandatos de Jair Bolsonaro (2019-2022) e Lula III (2023-2026), destacando avanço no emprego/renda e piora na dívida bruta.",
+            url: "https://economia.uol.com.br/noticias/redacao/2026/10/04/lula-3-x-bolsonaro.ghtm"
+        },
+        {
+            veiculo: "Ministério do Desenvolvimento Social (MDS)",
+            titulo: "Relatório da ONU confirma que Brasil permanece fora do Mapa da Fome",
+            sintese: "Divulga os dados do relatório SOFI 2026 da FAO/ONU apontando queda da insegurança alimentar severa para 0,6% no triênio 2023-2025.",
+            url: "https://www.gov.br/mds/pt-br/noticias-e-conteudos/Noticias/2026/relatorio-da-onu-confirma-que-brasil-permanece-fora-do-mapa-da-fome-e-aponta-melhora-em-indicadores"
+        },
+        {
+            veiculo: "Instituto de Economia da Unicamp",
+            titulo: "Dimensões da economia brasileira: renda, emprego e desigualdade nos governos Lula a Bolsonaro",
+            sintese: "Analisa a trajetória histórica de crescimento, salário mínimo e mercado de trabalho entre 2003 e 2022.",
+            url: "https://www.eco.unicamp.br/noticias/dimensoes-da-economia-brasileira-renda-emprego-e-desigualdade-nos-governos-lula-a-bolsonaro"
+        },
+        {
+            veiculo: "Deutsche Welle (DW Brasil)",
+            titulo: "A trajetória de sete indicadores econômicos sob Bolsonaro",
+            sintese: "Avalia o impacto da pandemia de Covid-19 e da guerra na Ucrânia sobre inflação, renda e PIB entre 2019 e 2022.",
+            url: "https://www.dw.com/pt-br/a-trajet%C3%B3ria-de-sete-indicadores-econ%C3%B4micos-sob-bolsonaro/a-63302330"
+        },
+        {
+            veiculo: "Portal Contexto Brasil",
+            titulo: "Indicadores públicos sobre o desempenho dos governos Lula, Bolsonaro e Milei",
+            sintese: "Compara resultados macroeconômicos considerando choques externos e políticas monetárias globais.",
+            url: "https://contextobrasil.com.br/indicadores-publicos-sobre-o-desempenho-dos-governos-lula-bolsonaro-e-milei/"
+        }
+    ];
+
+    const fontes = [
+        { nome: "IBGE — Contas Nacionais e IPCA", desc: "Séries oficiais do Produto Interno Bruto (PIB) e do Índice Nacional de Preços ao Consumidor Amplo.", url: "https://agenciadenoticias.ibge.gov.br/" },
+        { nome: "IBGE — PNAD Contínua", desc: "Pesquisa mensal sobre taxa de desocupação, formalização e rendimento médio real habitual.", url: "https://www.ibge.gov.br/estatisticas/sociais/trabalho/9171-pesquisa-nacional-por-amostra-de-domicilios-continua-mensal.html" },
+        { nome: "IBGE — SIDRA e Síntese de Indicadores Sociais", desc: "Sistema de recuperação de séries históricas e dados de pobreza e desigualdade.", url: "https://sidra.ibge.gov.br/" },
+        { nome: "Banco Central do Brasil — SGS", desc: "Sistema Gerenciador de Séries Temporais (Dívida Bruta do Governo Geral - DBGG/PIB e Selic).", url: "https://www3.bcb.gov.br/sgspub/" },
+        { nome: "Ipeadata (Ipea)", desc: "Base integrada de séries macroeconômicas e sociais desde a redemocratização.", url: "http://www.ipeadata.gov.br/" }
+    ];
+
+    // Tab switching
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // Charts Initialization
+    let charts = {};
+
+    function initCharts(filterMode = 'ALL') {
+        Object.values(charts).forEach(c => c.destroy());
+
+        // 1. PIB Chart Data
+        const allPibLabels = ['Lula I/II (03-10)', 'Dilma II (2015)', 'Dilma II (2016)', 'Temer (17-18)', 'Bolsonaro (19-22)', 'Lula III (23-26*)'];
+        const allPibVals = [4.05, -3.5, -3.3, 1.5, 1.43, 2.69];
+        const allPibColors = ['#0077b6', '#00b4d8', '#00b4d8', '#90e0ef', '#1d3557', '#e63946'];
+
+        let pibLabels = allPibLabels, pibVals = allPibVals, pibColors = allPibColors;
+        if (filterMode === 'RECENTE') {
+            pibLabels = ['Bolsonaro Média (19-22)', 'Bolsonaro 2020 (Pandemia)', 'Lula III Média (23-26*)', 'Lula III (2023)', 'Lula III (2024)', 'Lula III (2025)'];
+            pibVals = [1.43, -3.3, 2.69, 3.2, 3.4, 2.3];
+            pibColors = ['#1d3557', '#457b9d', '#e63946', '#f28482', '#f28482', '#f28482'];
+        } else if (filterMode === 'HISTORICO') {
+            pibLabels = allPibLabels.slice(0, 4);
+            pibVals = allPibVals.slice(0, 4);
+            pibColors = allPibColors.slice(0, 4);
+        }
+
+        charts.pib = new Chart(document.getElementById('chartPib'), {
+            type: 'bar',
+            data: {
+                labels: pibLabels,
+                datasets: [{
+                    label: 'Variação do PIB (%)',
+                    data: pibVals,
+                    backgroundColor: pibColors,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, title: { display: true, text: '% ao ano' } } }
+            }
+        });
+
+        // 2. Desemprego Chart
+        charts.desemprego = new Chart(document.getElementById('chartDesemprego'), {
+            type: 'line',
+            data: {
+                labels: ['Início 2019 (Bolsonaro)', 'Pico 2021 (Pandemia)', 'Final 2022 (Bolsonaro)', 'Final 2025 (Lula III)', 'Outubro 2026 (Lula III)'],
+                datasets: [{
+                    label: 'Taxa de Desocupação (%)',
+                    data: [12.0, 14.9, 8.4, 5.6, 5.1],
+                    borderColor: '#1b365d',
+                    backgroundColor: 'rgba(27, 54, 93, 0.1)',
+                    pointBackgroundColor: ['#1d3557', '#1d3557', '#1d3557', '#e63946', '#e63946'],
+                    pointRadius: 6,
+                    fill: true,
+                    tension: 0.25
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { min: 0, max: 18, title: { display: true, text: '% da força de trabalho' } } }
+            }
+        });
+
+        // 3. IPCA Chart
+        charts.ipca = new Chart(document.getElementById('chartIpca'), {
+            type: 'bar',
+            data: {
+                labels: ['Acumulado 2019-22 (Bolsonaro)', 'Acumulado 2023-Ago/26 (Lula III)', 'Pico Anual 2021', 'Anual 2022', 'Anual 2025'],
+                datasets: [{
+                    label: 'IPCA (%)',
+                    data: [27.0, 18.2, 10.06, 5.79, 4.26],
+                    backgroundColor: ['#1d3557', '#e63946', '#457b9d', '#457b9d', '#f28482'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, title: { display: true, text: 'Variação IPCA (%)' } } }
+            }
+        });
+
+        // 4. Trade-off Fiscal vs Social
+        charts.fiscalSocial = new Chart(document.getElementById('chartFiscalSocial'), {
+            type: 'bar',
+            data: {
+                labels: ['Dívida Bruta / PIB (%)', 'População na Pobreza (%)'],
+                datasets: [
+                    {
+                        label: 'Bolsonaro (2022)',
+                        data: [71.7, 31.6],
+                        backgroundColor: '#1d3557',
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Lula III (2024–2026)',
+                        data: [82.85, 23.1],
+                        backgroundColor: '#e63946',
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100, title: { display: true, text: 'Percentual (%)' } } }
+            }
+        });
+    }
+
+    function toggleMandatoFilter(mode, btn) {
+        document.querySelectorAll('.filter-bar .pill-btn').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+        initCharts(mode);
+    }
+
+    // Render Table
+    function renderTable() {
+        const presFilter = document.getElementById('filterPresidente').value;
+        const indFilter = document.getElementById('filterIndicador').value;
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        const tbody = document.getElementById('tableBody');
+
+        const filtered = estatisticas.filter(row => {
+            const matchPres = !presFilter || row.presidente === presFilter;
+            const matchInd = !indFilter || row.indicador.toLowerCase().includes(indFilter.toLowerCase());
+            const matchText = !search ||
+                row.mandato.toLowerCase().includes(search) ||
+                row.recorte.toLowerCase().includes(search) ||
+                row.obs.toLowerCase().includes(search) ||
+                row.fonte.toLowerCase().includes(search);
+            return matchPres && matchInd && matchText;
+        });
+
+        tbody.innerHTML = filtered.map(row => `
+            <tr>
+                <td><strong>${row.presidente}</strong></td>
+                <td><span class="tag ${row.tagClass}">${row.mandato}</span></td>
+                <td>${row.indicador}</td>
+                <td>${row.recorte}</td>
+                <td><strong>${row.valor.toLocaleString('pt-BR')}</strong></td>
+                <td>${row.unidade}</td>
+                <td>${row.fonte}</td>
+                <td style="color: var(--text-muted); font-size: 0.83rem;">${row.obs}</td>
+            </tr>
+        `).join('');
+    }
+
+    // Render Cards (Teses, Reportagens, Fontes)
+    function renderCards() {
+        document.getElementById('tesesContainer').innerHTML = teses.map(t => `
+            <div class="info-card">
+                <div>
+                    <span class="tag tag-bolsonaro" style="margin-bottom: 0.6rem;">${t.enfoque}</span>
+                    <h3>${t.titulo}</h3>
+                    <p>${t.descricao}</p>
+                </div>
+                <div class="info-meta">
+                    <span>Referência: <strong>${t.autores}</strong></span>
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('reportagensContainer').innerHTML = reportagens.map(r => `
+            <div class="info-card">
+                <div>
+                    <span class="tag tag-lula3" style="margin-bottom: 0.6rem;">${r.veiculo}</span>
+                    <h3>${r.titulo}</h3>
+                    <p>${r.sintese}</p>
+                </div>
+                <div class="info-meta">
+                    <a href="${r.url}" target="_blank" rel="noopener noreferrer" class="link-btn">Acessar publicação original &rarr;</a>
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('fontesContainer').innerHTML = fontes.map(f => `
+            <div class="info-card">
+                <div>
+                    <h3>${f.nome}</h3>
+                    <p>${f.desc}</p>
+                </div>
+                <div class="info-meta">
+                    <a href="${f.url}" target="_blank" rel="noopener noreferrer" class="link-btn">Consultar base de dados &rarr;</a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Init on load
+    window.addEventListener('DOMContentLoaded', () => {
+        initCharts('ALL');
+        renderTable();
+        renderCards();
+    });
+</script>
+</body>
+</html>
